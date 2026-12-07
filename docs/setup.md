@@ -21,9 +21,8 @@ npx supabase init
 ```
 
 ### Step 2: Link local repository to remote Supabase project
-```bash
-npx supabase link --project-ref injsofnemhbedeswjyev --password "Quickpay3243"
-```
+Run `npx supabase link --project-ref <PROJECT_REF>`. Enter the database password only in the interactive CLI prompt; do not put it in a command, script, or documentation.
+
 
 ### Step 3: Apply PostgreSQL Database Migrations
 ```bash
@@ -31,16 +30,19 @@ npx supabase db push
 ```
 
 ### Step 4: Configure Supabase Function Secrets
-Set the Daraja Sandbox credentials and function environment variables on Supabase:
-```bash
-npx supabase secrets set \
-  DARAJA_CONSUMER_KEY="G0EBdLj2qgQ0XxitveJiGsru5THgtEFvuOmDTBRFpHrthaaY" \
-  DARAJA_CONSUMER_SECRET="aMy06cohopbG91UNaTMhLKDlx4i2DBioQTZJj6xKsojsbyCvCF88w8iyNfaHYJme" \
-  DARAJA_PASSKEY="bfb279f9aa9bdbcf158e97dd71a467cd2e0c893059b10f78e6b72ada1ed2c919" \
-  DARAJA_SHORTCODE="174379" \
-  DARAJA_BASE_URL="https://sandbox.safaricom.co.ke" \
-  CALLBACK_URL="https://injsofnemhbedeswjyev.supabase.co/functions/v1/quickpay-api/callback"
-```
+
+Set the following names in Supabase Dashboard under Project Settings > Edge Functions > Secrets:
+
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `DARAJA_CONSUMER_KEY`
+- `DARAJA_CONSUMER_SECRET`
+- `DARAJA_PASSKEY`
+- `DARAJA_SHORTCODE`
+- `DARAJA_BASE_URL`
+- `CALLBACK_URL`
+
+Use Safaricom sandbox credentials. Never commit their values or enter them directly into shell history.
 
 ### Step 5: Deploy Edge Functions
 Deploy the `quickpay-api` Edge Function with public JWT verification disabled (allowing public webhook callbacks from Safaricom):
