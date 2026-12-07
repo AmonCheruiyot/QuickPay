@@ -1,5 +1,11 @@
 import { getDarajaTimestamp } from './timestamp.ts';
 
+function requiredEnv(name: string): string {
+  const value = Deno.env.get(name);
+  if (!value) throw new Error("Missing required environment variable: " + name);
+  return value;
+}
+
 let cachedToken: string | null = null;
 let tokenExpiryTime = 0;
 
@@ -8,9 +14,8 @@ export async function getOAuthToken(): Promise<string> {
   if (cachedToken && now < tokenExpiryTime - 60000) {
     return cachedToken;
   }
-
-  const consumerKey = Deno.env.get('DARAJA_CONSUMER_KEY') || 'G0EBdLj2qgQ0XxitveJiGsru5THgtEFvuOmDTBRFpHrthaaY';
-  const consumerSecret = Deno.env.get('DARAJA_CONSUMER_SECRET') || 'aMy06cohopbG91UNaTMhLKDlx4i2DBioQTZJj6xKsojsbyCvCF88w8iyNfaHYJme';
+  const consumerKey = requiredEnv("DARAJA_CONSUMER_KEY");
+  const consumerSecret = requiredEnv("DARAJA_CONSUMER_SECRET");
   const baseUrl = Deno.env.get('DARAJA_BASE_URL') || 'https://sandbox.safaricom.co.ke';
 
   const auth = btoa(`${consumerKey}:${consumerSecret}`);
@@ -62,7 +67,7 @@ export async function initiateStkPush({
   const timestamp = getDarajaTimestamp();
 
   const shortcode = Deno.env.get('DARAJA_SHORTCODE') || '174379';
-  const passkey = Deno.env.get('DARAJA_PASSKEY') || 'bfb279f9aa9bdbcf158e97dd71a467cd2e0c893059b10f78e6b72ada1ed2c919';
+  const passkey = requiredEnv("DARAJA_PASSKEY");
   const baseUrl = Deno.env.get('DARAJA_BASE_URL') || 'https://sandbox.safaricom.co.ke';
 
   const defaultCallback = `${Deno.env.get('SUPABASE_URL')}/functions/v1/quickpay-api/callback`;

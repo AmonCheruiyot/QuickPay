@@ -73,26 +73,33 @@ QuickPay/
 ### 1. Supabase CLI Link & Migration
 ```bash
 # Link local repository to remote Supabase project
-npx supabase link --project-ref injsofnemhbedeswjyev --password "Quickpay3243"
+npx supabase link --project-ref <PROJECT_REF>
 
 # Push database migrations to remote PostgreSQL
 npx supabase db push
 ```
 
 ### 2. Configure Function Secrets & Deploy
-```bash
-# Configure Daraja Sandbox credentials in Supabase Function Secrets
-npx supabase secrets set \
-  DARAJA_CONSUMER_KEY="G0EBdLj2qgQ0XxitveJiGsru5THgtEFvuOmDTBRFpHrthaaY" \
-  DARAJA_CONSUMER_SECRET="aMy06cohopbG91UNaTMhLKDlx4i2DBioQTZJj6xKsojsbyCvCF88w8iyNfaHYJme" \
-  DARAJA_PASSKEY="bfb279f9aa9bdbcf158e97dd71a467cd2e0c893059b10f78e6b72ada1ed2c919" \
-  DARAJA_SHORTCODE="174379" \
-  DARAJA_BASE_URL="https://sandbox.safaricom.co.ke" \
-  CALLBACK_URL="https://injsofnemhbedeswjyev.supabase.co/functions/v1/quickpay-api/callback"
 
-# Deploy Edge Function
+Configure these values in Supabase Dashboard under Project Settings > Edge Functions > Secrets:
+
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `DARAJA_CONSUMER_KEY`
+- `DARAJA_CONSUMER_SECRET`
+- `DARAJA_PASSKEY`
+- `DARAJA_SHORTCODE`
+- `DARAJA_BASE_URL`
+- `CALLBACK_URL`
+
+Use Safaricom sandbox credentials for this demo. Never put credential values in this README, source code, or a committed environment file. Rotate any credentials that were previously published.
+
+Deploy the Edge Function:
+```bash
 npx supabase functions deploy quickpay-api --no-verify-jwt
 ```
+
+The webhook callback URL must be configured in Supabase Function Secrets.
 
 ### 3. Android Application Setup
 1. Open `/home/amon/AndroidStudioProjects/Quickpay` in Android Studio.
@@ -115,6 +122,8 @@ npx supabase functions deploy quickpay-api --no-verify-jwt
 2. **Credential Protection**: Consumer Key, Secret, and Passkey are kept strictly in Supabase Edge Function secrets and never compiled into the Android APK.
 3. **M-Pesa PIN Collection**: QuickPay **never** prompts for or stores M-Pesa PINs. PINs are entered exclusively on the official Safaricom system prompt.
 4. **Row Level Security**: PostgreSQL `payments` table enables RLS, restricting direct mutations from public clients.
+
+Previously published credential values must be treated as compromised, including sandbox values. Revoke and rotate them with Safaricom and Supabase before reuse. Removing them from the current files does not remove earlier Git commits; coordinate a separate history-cleanup procedure with repository collaborators.
 
 ---
 
